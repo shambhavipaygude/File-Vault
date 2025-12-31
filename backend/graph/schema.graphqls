@@ -1,0 +1,103 @@
+scalar Upload
+
+type User {
+  id: ID!
+  username: String!
+  email: String!
+  googleId: String
+  role: String!
+  quota: Int!
+  createdAt: String!
+}
+
+input FileFilters {
+  type: String    # 'all' | 'image' | 'pdf' | 'text'
+  date: String    # 'all' | 'today' | 'week'
+}
+
+
+type LoginResponse {
+  token: String!
+  user: User!
+}
+
+type FileMetadata {
+  size: Int!
+  mime: String!
+}
+
+type File {
+  id: ID!
+  name: String!
+  path: String!
+  metadata: FileMetadata!
+  downloadCount: Int!
+  createdAt: String!
+  access: String!
+  shareLink: String
+}
+
+type Folder {
+  name: String!
+  path: String!
+}
+
+union DirectoryItem = File | Folder
+
+input RegisterUserInput {
+  username: String!
+  email: String!
+  password: String
+  googleId: String
+}
+
+input LoginUserInput {
+  email: String!
+  password: String!
+}
+
+input UploadFileInput {
+  file: Upload!
+  path: String!
+}
+
+type DirectoryResponse {
+  contents: [DirectoryItem!]!
+  vaultFileCount: Int!
+}
+
+type PublicFileStat {
+  id: ID!
+  name: String!
+  downloadCount: Int!
+}
+
+type FileStats {
+  dedupSize: Float!      # deduplicated size in bytes
+  originalSize: Float!   # original storage without deduplication
+  publicFiles: [PublicFileStat!]!
+}
+
+type Mutation {
+  registerUser(input: RegisterUserInput!): User!
+  loginUser(input: LoginUserInput!): LoginResponse!
+  uploadFiles(uploads: [UploadFileInput!]!): [File!]!
+  deleteResource(path: String!): Boolean!
+  moveResource(sourcePath: String!, destinationPath: String!): Boolean!
+  createShareLink(filePath: String!, access: String!, allowedUserEmails: [String!]): String!
+  revokeShareLink(filePath: String!): Boolean!
+  addSharedFileToVault(linkToken: String!, destinationPath: String!): File!
+}
+
+type Query {
+  me: User
+  listDirectory(path: String!): DirectoryResponse!
+  resolveSharedLink(linkToken: String!): File
+  searchMyFiles(query: String!, filters: FileFilters): [DirectoryItem!]!
+  mySharedFiles: [File!]!
+  filesSharedWithMe: [File!]!
+  getDownloadURL(filePath: String, linkToken: String): String!
+  usersByEmails(emails: [String!]!): [User!]!
+  getFileStats: FileStats!
+}
+
