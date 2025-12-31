@@ -80,7 +80,7 @@ https://vit-2026-capstone-internship-hiring-chi.vercel.app
 
 1. Clone the repo
    ```sh
-   git clone https://github.com/BalkanID-University/vit-2026-capstone-internship-hiring-task-shambhavipaygude 
+   git clone https://github.com/shambhavipaygude/File-Vault.git
    ```
 2. Set up the database (PostgreSQL)
    ```sh
